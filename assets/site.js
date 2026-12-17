@@ -321,6 +321,8 @@
       if (!suCCMenu || !suCCBtn) return;
       if (open) { suCCMenu.removeAttribute('hidden'); } else { suCCMenu.setAttribute('hidden', ''); }
       suCCBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var box = suCCBtn.closest ? suCCBtn.closest('.ccbox') : null;
+      if (box) { if (open) { box.classList.add('open'); } else { box.classList.remove('open'); } }
     }
     function suSetCountry(cc) {
       suCCValue = SU_COUNTRIES[cc] ? cc : '20';
