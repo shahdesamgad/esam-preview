@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>window.__SV='69';(function(){try{var ok=function(t){var v=(t||'').trim();if(v&&v!==window.__SV){var u=new URL(location.href);if(u.searchParams.get('v')!==v){u.searchParams.set('v',v);location.replace(u.toString());}}};if(window.fetch){fetch('version.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(ok).catch(function(){});}}catch(e){}})();</script>
+<title>منصة الشهد التعليمية</title>
+<style>
+@font-face{font-family:'Cairo';font-style:normal;font-weight:200 1000;font-display:swap;src:url(fonts/cairo-ar.woff2) format('woff2')}
+  :root{--cream:#F2EBD7;--paper:#FFF9EE;--ink:#23282F;--coral:#F43F5E;--yellow:#FDE047;
+    --olive:#4C6C2A;--orange:#EF9636;--gold:#F3C04A;--muted:#6F6A5B;
+    --cream2:#FBF7E9;--mint:#E8F0D8;--olive-d:#3A5420;--grey:#6B6B5E;--line:rgba(76,108,42,.16)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0}
+  body{background:var(--cream);color:var(--ink);text-align:right;letter-spacing:0;
+    font-family:"Cairo",-apple-system,"SF Arabic",system-ui,sans-serif;font-size:14px;line-height:1.8}
+  a{text-decoration:none;color:inherit}
+  svg{display:block}
+  .num{direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+  /* intro: CSS only - black screen, the brain fades up and grows, the page fades and scales in under it,
+     the brain settles into its place in the photo */
+  html.intro-on,body.intro-on{overflow:hidden;height:100%}
+  .intro{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;z-index:2147483647;overflow:hidden;
+    animation:introGone .25s ease 2.15s forwards}
+  @keyframes introGone{to{opacity:0;visibility:hidden}}
+  .intro-bg{position:absolute;top:0;right:0;bottom:0;left:0;background:#0B0D0A;
+    animation:introBgOut .85s ease 1.3s forwards}
+  @keyframes introBgOut{to{opacity:0}}
+  /* the stage sits exactly where the hero photograph sits, and the frame is the photo's own cover box,
+     so the brain's landing point is the photo's brain at any screen size - pure CSS, no measuring */
+  .intro-brain{position:absolute;left:50%;top:50%;width:200px;height:auto;pointer-events:none;
+    animation:introBrain 2.15s cubic-bezier(.4,0,.2,1) both}
+  @keyframes introBrain{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.42);
+      filter:drop-shadow(0 0 6px rgba(240,170,80,.20));animation-timing-function:ease-out}
+    28%{opacity:1;transform:translate(-50%,-50%) scale(.50);
+      filter:drop-shadow(0 0 14px rgba(240,170,80,.45));animation-timing-function:ease-in-out}
+    60%{opacity:1;transform:translate(-50%,-50%) scale(.62);
+      filter:drop-shadow(0 0 30px rgba(240,170,80,.85));animation-timing-function:cubic-bezier(.4,0,.2,1)}
+    91%{opacity:1;transform:translate(-50%,-50%) translate(var(--tx,0px),var(--ty,0px)) scale(var(--is,.9));
+      filter:drop-shadow(0 0 18px rgba(240,170,80,.55));animation-timing-function:linear}
+    100%{opacity:0;transform:translate(-50%,-50%) translate(var(--tx,0px),var(--ty,0px)) scale(var(--is,.9));
+      filter:drop-shadow(0 0 18px rgba(240,170,80,.55))}
+  }
+  /* the page arrives under the brain: fade in and settle from 1.06 */
+  body.home .pwrap{animation:pageIn .85s cubic-bezier(.33,0,.2,1) 1.3s}
+  @keyframes pageIn{from{opacity:0;transform:scale(1.06)}to{opacity:1;transform:none}}
+  .intro .intro-skip{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;
+    transform:translateX(-50%);border:0;border-radius:999px;background:rgba(255,246,230,.16);
+    color:#FFF6E6;font-family:inherit;font-size:12.5px;font-weight:800;letter-spacing:.2px;
+    padding:8px 15px;opacity:.9;cursor:pointer;z-index:5}
+  .intro .intro-skip:active{opacity:1;background:rgba(255,246,230,.3)}
+  .intro.skip{animation:introGone .28s ease .02s forwards}
+  .intro.skip .intro-bg,.intro.skip .intro-brain{animation:none;opacity:0}
+  .intro.skip+.pwrap{animation:none}
+  /* the hero's own copy arrives in order once the brain is on its way */
+  body.home .hero .in{position:absolute;top:0;left:0;right:0;z-index:9;padding:12px 22px 0;text-align:center}
+  @keyframes heroCopyUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  html.no-intro .intro{display:none}
+  html.no-intro body.home .hero .in,html.no-intro body.home .pwrap{animation:none}
+  @media (prefers-reduced-motion: reduce){
+    html.intro-on,body.intro-on{overflow:auto;height:auto}
+    .intro{display:none}
+    body.home .pwrap,body.home .hero .in{animation:none}
+  }
+
+  /* header base, verbatim from the live v27 page */
+  .htb{display:flex;direction:rtl;align-items:center;gap:14px;height:58px;padding:6px 16px 0;
+    position:relative;z-index:4}
+  .htb .wm{display:flex;direction:rtl;align-items:center;gap:7px;white-space:nowrap}
+  .htb .wm .mk{width:22px;height:22px;border-radius:50%;background:rgba(251,243,222,.16);
+    flex:none;display:grid;place-items:center}
+  .htb .wm .mk svg{width:13px;height:13px;stroke:#FBF3DE;fill:none;stroke-width:1.8;
+    stroke-linecap:round;stroke-linejoin:round}
+  .htb .wm .bx{border:1px solid rgba(251,243,222,.30);border-radius:12px;padding:5px 13px;
+    display:flex;align-items:center}
+  .htb .wm .tx{font-family:inherit;font-weight:800;font-size:20px;
+    letter-spacing:0;word-spacing:3px;color:#FBF3DE;line-height:1.25}
+  .htb .end .ico{width:23px;height:23px}
+  .htb .end{margin-inline-start:auto;display:flex;align-items:center;gap:16px}
+  .htb .ico{stroke:#FBF3DE;opacity:.9}
+</style>
+<style id="barflip">
+  .htb{background:#F2EBD7;box-shadow:0 1px 0 rgba(43,42,34,.12)}
+  .htb .wm .mk{background:rgba(58,84,32,.10)}
+  .htb .wm .mk svg{stroke:#3A5420;fill:none}
+  .htb .wm .bx{border-color:rgba(58,84,32,.34);background:transparent}
+  .htb .wm .tx{color:#3A5420}
+  .htb .end .ico{stroke:#3A5420}
+  .htb .end .ico circle,.htb .end .ico path,.htb .end .ico rect{stroke:#3A5420}
+  .htb .end .dot,.htb .end .spark{background:rgba(58,84,32,.10)}
+  .htb .end .dot svg,.htb .end .spark svg{stroke:#3A5420;fill:none}
+</style>
+<style id="fold">
+  /* home hero: one full-bleed dark photograph, copy over the dark upper part, cream curve at the foot */
+  body.home .htb{position:relative;z-index:6}
+  body.home .hero{position:relative;overflow:hidden;border-radius:0;padding:0;min-height:0;
+    background:linear-gradient(to bottom,#0b0f0d 0,#0b0f0d calc(100% - 36px),#F2EBD7 100%)}
+  /* the whole photograph, 390 wide and 555 tall, anchored to the bottom of the hero
+     so nothing is cut off it at any side */
+  body.home .hero .ph{display:block;width:100%;height:auto;max-width:none;margin:0;position:relative;z-index:1;
+    -webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 36px),rgba(0,0,0,0) 100%);
+    mask-image:linear-gradient(to bottom,#000 0,#000 calc(100% - 36px),rgba(0,0,0,0) 100%)}
+body.home .hero .phw .ph{height:332px;object-fit:cover;object-position:50% 42%}
+
+  
+  body.home .hero .scrim{position:absolute;top:0;right:0;bottom:0;left:0;z-index:1;background:transparent}
+  body.home .hero .in{position:absolute;top:0;left:0;right:0;z-index:9;padding:12px 22px 0;text-align:center}
+  /* a soft falloff over the top of the hero, behind the copy only, so the words never
+     sit on a bright patch of the photograph at any screen height */
+  body.home .hero .veil{position:absolute;left:0;right:0;top:0;height:300px;z-index:2;pointer-events:none;
+    background:linear-gradient(to bottom,rgba(7,11,8,.82) 0,rgba(7,11,8,.66) 50%,rgba(7,11,8,0) 100%)}
+  body.home .hero .nm{font-size:21px;line-height:normal;font-weight:700;color:#F3C04A;letter-spacing:.2px;
+    text-shadow:0 1px 10px rgba(0,0,0,.6)}
+  body.home .hero h1{margin:6px 0 0;font-size:20.5px;line-height:1.4;font-weight:800;color:#fff;
+    text-shadow:0 2px 14px rgba(0,0,0,.6)}
+  body.home .hero .ps{margin:8px 0 0;font-size:11.5px;line-height:1.6;color:#EDF2E2;
+    text-shadow:0 1px 3px rgba(0,0,0,.88),0 0 16px rgba(0,0,0,.62)}
+  body.home .hero .cta{margin-top:14px}
+  body.home .hero .cta .btn{display:inline-flex;align-items:center;justify-content:center;
+    width:146px;height:34px;border-radius:6px;background:#F0A030;color:#fff;font-size:12.5px;font-weight:800;
+    border:0;box-shadow:0 8px 22px rgba(0,0,0,.45);white-space:nowrap;padding:0}
+  body.home .hero .peek{position:absolute;left:0;right:0;bottom:-1px;height:20px;background:#F2EBD7;
+var h=(v&&v.height)||window.innerHeight;document.documentElement.style.setProperty('--vh',h+'px');
+var t=document.querySelector('.tabbar');if(t){document.documentElement.style.setProperty('--tabh',t.offsetHeight+'px');}
+var hd=document.querySelector('.htb');if(hd){document.documentElement.style.setProperty('--hdh',hd.offsetHeight+'px');}}
+s();addEventListener('resize',s,{passive:true});addEventListener('orientationchange',s);
+addEventListener('load',s);document.addEventListener('DOMContentLoaded',s);
+if(window.visualViewport){visualViewport.addEventListener('resize',s);visualViewport.addEventListener('scroll',s);}})();
+</script>
+<meta name="theme-color" content="#22350F"><link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=69"><style id="hdr14">
+  /* header: cream 62px bar, the wordmark in a rounded outlined pill on the right, icons on the left */
+  body.home .htb{height:62px;background:#F2EBD7;display:flex;align-items:center;justify-content:space-between;
+    padding:0 13px;box-shadow:none;border-bottom:0}
+  body.home .htb .wm{display:flex;align-items:center}
+  body.home .htb .wm .mk{display:none}
+  body.home .htb .wm .bx{border:1.6px solid #C9C2A6;border-radius:22px;padding:7px 20px 9px;background:transparent}
+  body.home .htb .wm .tx{font-size:22.5px;font-weight:900;color:#35521f;line-height:1;letter-spacing:0;word-spacing:0}
+  body.home .htb .end{display:flex;align-items:center;gap:12px}
+  body.home .htb .end .ico{width:23px;height:23px;stroke:#35521f;fill:none;stroke-width:1.9;
+    stroke-linecap:round;stroke-linejoin:round}
+  body.home .htb .end .sp{width:34px;height:34px;border-radius:50%;background:#E9E4D0;display:flex;
+    align-items:center;justify-content:center;flex:none}
+  body.home .htb .end .sp .ico{width:19px;height:19px}
+</style>
+<style id="v30">
+:root{
+  --cream:#F2EBD7; --paper:#FFF9EE; --ink:#23282F; --coral:#F43F5E; --yellow:#FDE047;
+  --olive:#4C6C2A; --orange:#EF9636; --gold:#F3C04A; --muted:#6F6A5B;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--cream); color:var(--ink); font-family:'Cairo',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+.app{width:100%;max-width:480px;margin:0 auto;position:relative;overflow-x:clip;padding-bottom:76px}
+
+.below{position:relative;z-index:0;font-size:16px;line-height:normal}
+
+/* ---------- sections ---------- */
+.sec{position:relative;z-index:2;padding:34px 20px 0}
+.h2{font-size:27px;line-height:1.28;font-weight:900;letter-spacing:-.5px;margin:0}
+.h2 em{font-style:normal;color:var(--coral)}
+.sub{margin:7px 0 0;font-size:14.5px;font-weight:600;color:var(--muted)}
+.sq{display:block;margin:10px 0 0}
+.sq path{stroke:var(--gold);stroke-width:4.5;fill:none;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;transition:stroke-dashoffset 1.2s cubic-bezier(.3,.8,.2,1) .25s}
+.in .sq path{stroke-dashoffset:0}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .75s cubic-bezier(.2,.75,.2,1),transform .75s cubic-bezier(.2,.75,.2,1);transition-delay:calc(var(--i,0) * 90ms)}
+.rv.in{opacity:1;transform:none}
+.sway{animation:sway 7.5s ease-in-out infinite alternate;animation-delay:calc(var(--i,0) * -1.3s)}
+@keyframes sway{
+  0%{transform:rotate(-.55deg) translateY(0)}
+  100%{transform:rotate(.55deg) translateY(-3px)}
+}
+
+/* level card */
+.level{display:flex;align-items:center;gap:13px;background:var(--paper);border-radius:24px;padding:14px 16px;box-shadow:0 14px 28px -20px rgba(35,40,47,.55)}
+.level .pl{width:46px;height:46px;border-radius:50%;background:var(--coral);display:grid;place-items:center;flex:none}
+.level .pl svg{width:20px;height:20px;fill:#fff;stroke:none;margin-inline-start:2px}
+.level b{display:block;font-size:15.5px;font-weight:800}
+.level span{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
+.level .arw{margin-inline-start:auto;color:var(--olive);font-size:20px;font-weight:900}
+
+/* stage tabs + grade chips */
+.stages{display:flex;gap:8px;margin-top:14px}
+.stage{flex:1;text-align:center;padding:11px 0;border-radius:16px;background:var(--paper);border:1.5px solid rgba(76,108,42,.18);font-size:14px;font-weight:800;color:var(--olive)}
+.stage.on{background:var(--olive);border-color:var(--olive);color:#FFF9EE;box-shadow:0 12px 22px -14px rgba(76,108,42,.9)}
+.grades{display:flex;gap:8px;margin-top:10px}
+.grade{flex:1;text-align:center;padding:13px 0;border-radius:18px;background:#fff;border:1.5px solid rgba(35,40,47,.08);font-size:15px;font-weight:800;color:var(--ink);box-shadow:0 10px 20px -18px rgba(35,40,47,.6)}
+.grade.on{background:var(--olive);border-color:var(--olive);color:#FFF9EE;box-shadow:0 12px 22px -14px rgba(76,108,42,.9)}
+
+/* subject cards */
+.subs{display:flex;gap:10px;margin-top:14px}
+.scard{display:block;flex:1;border-radius:22px;padding:14px 10px 12px;text-align:center;box-shadow:0 14px 26px -20px rgba(35,40,47,.6)}
+.scard .bd{width:44px;height:44px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:18px;font-weight:900;color:#fff}
+.scard b{font-size:14.5px;font-weight:800;display:block}
+
+/* pill course cards */
+.pcards{margin-top:16px;display:flex;flex-direction:column;gap:0}
+.pcard{display:flex;align-items:center;gap:13px;background:var(--paper);border-radius:26px;padding:13px 15px;box-shadow:0 16px 30px -22px rgba(35,40,47,.7)}
+.pcard .bdg{width:48px;height:48px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:19px;font-weight:900}
+.pcard .tx b{display:block;font-size:16px;font-weight:800;line-height:1.35}
+.pcard .tx span{display:block;font-size:12.5px;font-weight:700;color:var(--muted);margin-top:1px}
+.pcard .ch{margin-inline-start:auto;color:rgba(35,40,47,.35);font-size:22px;font-weight:900}
+.chev{display:grid;place-items:center;height:34px;animation:bob 1.9s ease-in-out infinite}
+.chev svg{width:26px;height:26px;stroke:var(--coral);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(4px)}}
+.more{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px auto 0;height:48px;padding:0 22px;border-radius:24px;background:var(--ink);color:#FFF9EE;font-size:15px;font-weight:800;text-decoration:none;width:max-content}
+
+/* grade cards (image-led) */
+.gcards{display:flex;flex-direction:column;gap:26px;margin-top:16px}
+.gcard{display:block;position:relative;height:196px;border-radius:24px;overflow:visible;box-shadow:0 22px 40px -28px rgba(35,40,47,.85)}
+.gcard .pic{position:absolute;inset:0;border-radius:24px;background-size:cover;background-position:50% 30%;filter:saturate(1.05)}
+.gcard .pic::after{content:'';position:absolute;inset:0;border-radius:24px;background:linear-gradient(180deg,rgba(20,24,28,.15) 0%,rgba(20,24,28,.55) 100%)}
+.gcard .rib{position:absolute;top:0;inset-inline-start:0;background:var(--coral);color:#fff;font-size:12.5px;font-weight:800;padding:9px 15px 9px 15px;border-start-start-radius:24px;border-end-end-radius:16px;z-index:2}
+.gcard .cap{position:absolute;inset-inline:12px;bottom:-12px;background:#fff;border-radius:16px;padding:11px 15px;box-shadow:0 18px 30px -22px rgba(35,40,47,.9);z-index:2;display:flex;align-items:center;gap:8px}
+.gcard .cap b{font-size:15px;font-weight:800}
+.gcard .cap span{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+
+/* grade card: colour block (no portrait) */
+.gcard .blk{position:absolute;inset:0;border-radius:24px;overflow:hidden;background:linear-gradient(145deg,#F43F5E 0%,#C42743 50%,#2A2530 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding-bottom:16px}
+.gcard .blk::before{content:'';position:absolute;width:230px;height:230px;border-radius:50%;top:-72px;inset-inline-end:-58px;background:radial-gradient(circle,rgba(253,224,71,.30) 0%,rgba(253,224,71,0) 70%)}
+.gcard .blk .ic{position:relative;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)}
+.gcard .blk .ic svg{width:29px;height:29px;stroke:#FFF9EE;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gcard .blk .bsq{position:relative;margin-top:7px}
+.gcard .blk .bsq path{stroke:var(--yellow);stroke-width:3.4;fill:none;stroke-linecap:round}
+.gcard .blk-olive{background:linear-gradient(145deg,#4C6C2A 0%,#33481B 50%,#23282F 100%)}
+.gcard .blk-olive::before{background:radial-gradient(circle,rgba(253,224,71,.26) 0%,rgba(253,224,71,0) 70%)}
+
+/* teacher */
+.tch{display:flex;gap:14px;align-items:flex-start;background:var(--paper);border-radius:26px;padding:16px;box-shadow:0 20px 34px -26px rgba(35,40,47,.8);margin-top:16px}
+.tch .ph{width:118px;border-radius:16px;overflow:hidden;flex:none;box-shadow:0 12px 22px -16px rgba(0,0,0,.8)}
+.tch .ph img{display:block;width:100%;height:auto}
+.tch .tx b{display:block;font-size:24px;font-weight:900;letter-spacing:-.4px;line-height:1.25}
+.tch .tx b::after{content:"";display:block;width:52px;height:4px;border-radius:3px;background:linear-gradient(90deg,#F3C04A,#FDE047);margin-top:7px}
+.tch .tx p{margin:6px 0 0;font-size:12.5px;line-height:1.75;font-weight:600;color:#4A4A40}
+.tch .lk{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:13px;font-weight:800;color:var(--olive);text-decoration:none;border-bottom:1.5px solid rgba(76,108,42,.35);padding-bottom:2px}
+
+/* footer */
+.ft{margin:34px 20px 0;padding:20px 0 80px;border-top:1px solid rgba(76,108,42,.16);text-align:center;position:relative;z-index:2}
+.ft .row{display:flex;justify-content:center;gap:18px}
+.ft .ci{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--olive);text-decoration:none}
+.ft .ci svg{width:17px;height:17px;stroke:var(--olive);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ft .cp{margin-top:26px;font-size:11.5px;color:var(--muted);font-weight:600}
+
+/* tab bar */
+.tabs{position:fixed;inset-inline:0;bottom:0;z-index:9;height:50px;max-width:480px;margin-inline:auto;font-size:16px;line-height:normal;background:#1B222C;backdrop-filter:blur(12px);border-top:0}
+.tabs .inner{width:100%;max-width:390px;margin:0 auto;height:100%;display:flex;align-items:center;position:relative}
+.tabs .tpill{position:absolute;left:0;top:0;height:50px;border-radius:16px;background:transparent;transition:transform .45s cubic-bezier(.3,.85,.2,1),width .45s cubic-bezier(.3,.85,.2,1)}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:100%;text-decoration:none;color:#fff;font-size:9px;font-weight:800;position:relative;z-index:1}
+.tabs a svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs a.on{color:#FDCC6D}
+.tabs a.bump svg{animation:bump .5s ease}
+@keyframes bump{0%{transform:translateY(0) scale(1)}40%{transform:translateY(-5px) scale(1.14)}100%{transform:translateY(0) scale(1)}}
+</style>
+<noscript><style>.rv{opacity:1 !important;transform:none !important}.sq path{stroke-dashoffset:0 !important}</style></noscript><style id="v37">
+/* footer contact links read as links, and the profile mark in the header */
+.ft .row,.ft .ct{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.ft a.ci{display:inline-flex;align-items:center;gap:9px;font-size:15.5px;font-weight:900;color:#3A5420;
+  text-decoration:none;padding:9px 15px;border-radius:14px;background:rgba(76,108,42,.09);
+  border:1.5px solid rgba(76,108,42,.22);-webkit-tap-highlight-color:transparent}
+.ft a.ci svg{width:20px;height:20px;stroke:#3A5420;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ft a.ci span{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;
+  text-decoration-color:rgba(58,84,32,.42)}
+.ft a.ci:active{background:rgba(76,108,42,.18)}
+a.pf{width:23px;height:23px;border-radius:50%;display:grid;place-items:center;text-decoration:none;
+  -webkit-tap-highlight-color:transparent;flex:none}
+a.pf.on{background:#EF9636;box-shadow:0 6px 14px -8px rgba(239,150,54,.95)}
+a.pf .ini{font-size:12.5px;font-weight:900;color:#2A1B08;line-height:1;font-family:inherit}
+</style>
+<style id="hdrdark">/* dark header */</style>
+<style id="v55">
+/* ===== v55: Shahd's own mockup, rebuilt ===== */
+body.home{background:var(--cream)}
+/* --- dark header, all pages --- */
+.htb,body.home .htb{height:68px;display:flex;direction:rtl;align-items:center;justify-content:space-between;
+  padding:0 7px 0 14px;background:linear-gradient(100deg,#343941 0%,#2b3037 48%,#3d362c 100%);
+  border-bottom:1px solid rgba(243,192,74,.16);box-shadow:none;position:relative;z-index:6}
+.htb .wm{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.htb .wmT{display:flex;flex-direction:column;align-items:flex-start;line-height:1;width:118px;flex:none}
+.htb .wtx{font-size:22px;font-weight:900;color:#F3C04A;letter-spacing:0;word-spacing:0;
+  transform:scaleX(.92);transform-origin:right center;white-space:nowrap}
+.htb .wsub{font-size:9.5px;font-weight:600;color:#9CA3AB;direction:ltr;letter-spacing:-.35px;margin-top:5px;
+  transform:scaleX(.78);transform-origin:right center;white-space:nowrap}
+.htb .hex{width:44px;height:44px;flex:none;display:block}
+.htb .end{display:flex;align-items:center;gap:10px;margin-inline-start:0}
+.htb .end .ico{width:36px;height:36px;padding:8.5px;box-sizing:border-box;border-radius:50%;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.20);
+  stroke:#D7DBE0;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.htb .end .sp{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.20);display:flex;align-items:center;justify-content:center;flex:none}
+.htb .end .sp .ico{width:19px;height:19px;padding:0;background:none;border:0}
+.htb .end .pf{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.20);display:flex;align-items:center;justify-content:center;flex:none}
+.htb .end .pf .ico{width:19px;height:19px;padding:0;background:none;border:0}
+.htb .bk{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.20);display:flex;align-items:center;justify-content:center;flex:none}
+.htb .bk svg{width:18px;height:18px;stroke:#D7DBE0;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.htb .bx{border:0;background:none;padding:0;border-radius:0}
+.htb .tx{font-size:20px;font-weight:800;color:#EFE3C8}
+/* --- hero --- */
+body.home .hero{position:relative;overflow:hidden;padding:0;border-radius:0;min-height:0;
+  background:#0f161b;display:block}
+body.home .hero .in{position:relative;top:auto;left:auto;right:auto;z-index:3;padding:15px 20px 0;
+  text-align:center;animation:none;
+  background:linear-gradient(to bottom,#101820 0%,#101820 72%,rgba(16,24,32,0) 100%)}
+body.home .hero .nm{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(243,192,74,.58);
+  background:rgba(243,192,74,.09);color:#F3C04A;border-radius:999px;padding:10px 20px 11px;
+  font-size:16.5px;font-weight:800;line-height:1;text-shadow:none;box-shadow:0 0 0 3px rgba(243,192,74,.05)}
+body.home .hero .nm .spk{width:16px;height:16px;stroke:#F3C04A;fill:none;stroke-width:1.7;
+  stroke-linecap:round;stroke-linejoin:round;flex:none}
+body.home .hero h1{margin:17px 0 0;font-size:23.5px;line-height:1.45;font-weight:800;color:#fff;
+  text-shadow:0 2px 14px rgba(0,0,0,.35)}
+body.home .hero h1 .g{display:block;color:#F3C04A}
+body.home .hero h1 .w{display:block;color:#fff}
+body.home .hero h1 em{font-style:normal;color:#F3C04A}
+body.home .hero .ps{margin:11px 0 0;font-size:12.5px;line-height:1.65;color:#E9E5D7;font-weight:600;
+  text-shadow:0 1px 8px rgba(0,0,0,.5)}
+body.home .hero .cta{margin:17px 0 4px;display:flex;justify-content:center}
+body.home .hero .cta .btn{position:relative;display:flex;align-items:center;justify-content:center;
+  width:auto;height:auto;padding:6px 33px 7px 29px;border-radius:999px;border:0;
+  background:linear-gradient(180deg,#F9C05C 0%,#ED8F2C 100%);color:#2A1B08;
+  box-shadow:0 12px 26px rgba(237,143,44,.26),inset 0 1px 0 rgba(255,255,255,.45)}
+body.home .hero .cta .btx{display:flex;flex-direction:column;align-items:center;line-height:1.2}
+body.home .hero .cta .bt{font-size:13.5px;font-weight:900}
+body.home .hero .cta .bs{font-size:9px;font-weight:900;opacity:.82;margin-top:3px}
+body.home .hero .cta .chev{position:absolute;left:10px;top:50%;transform:translateY(-50%);
+  width:15px;height:15px;stroke:#2A1B08;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* the photograph */
+body.home .hero .phw{position:relative;z-index:1;margin-top:-14px;line-height:0;container-type:inline-size}
+
+body.home .hero .ph{display:block;width:100%;height:auto;max-width:none;margin:0;position:static;
+  -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0,#000 52px,#000 calc(100% - 46px),rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to bottom,rgba(0,0,0,0) 0,#000 52px,#000 calc(100% - 46px),rgba(0,0,0,0) 100%)}
+/* her three chips, positioned as a share of the photograph so they track it exactly */
+body.home .hero .peek{display:none}
+@media (prefers-reduced-motion:reduce){body.home .hero .in{animation:none}}
+body.home .htb .end .sp{width:36px;height:36px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.20);border-radius:50%;display:flex;align-items:center;justify-content:center}
+body.home .htb .end .pf{width:36px;height:36px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.20);border-radius:50%;display:flex;align-items:center;justify-content:center}
+body.home .htb .end .pf.on{background:#EF9636;border-color:#EF9636}
+body.home .htb .end .pf.on .ini{color:#000;font-size:16px;font-weight:900;line-height:1;font-family:inherit}
+body.home .htb .end .sp .ico,body.home .htb .end .pf .ico{width:19px;height:19px;padding:0;background:none;border:0;stroke:#D7DBE0;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.home .htb .end{display:flex;align-items:center;gap:10px}
+@media (prefers-reduced-motion:reduce){}
+body.home .htb .end .sp .ico circle,body.home .htb .end .sp .ico path,body.home .htb .end .sp .ico rect,body.home .htb .end .pf .ico circle,body.home .htb .end .pf .ico path,body.home .htb .end .pf .ico rect{stroke:#D7DBE0;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<style id="creditcss">
+.credit{margin:8px 0 0;padding:0 18px;text-align:center;font-family:'Cairo',system-ui,-apple-system,sans-serif;font-size:12px;font-weight:900;line-height:1.7;color:#F43F5E;letter-spacing:0;position:relative;z-index:2}
+</style>
+<style id="creditcss2">.credit .hr{width:9px;height:9px;display:inline-block;vertical-align:-1px;margin-inline-start:3px}
+</style>
+<style id="clabelcss">.clabel{margin:0 0 10px;text-align:center;font-size:13px;font-weight:800;color:#4C6C2A;font-family:'Cairo',system-ui,-apple-system,sans-serif;line-height:1.6;letter-spacing:0}</style>
+<style id="cwacss">.cwa{margin:6px 0 0;display:flex;align-items:center;justify-content:center;gap:4px;text-align:center;font-size:15px;font-weight:600;color:#F43F5E;font-family:'Cairo',system-ui,-apple-system,sans-serif;line-height:1.6}.cwa a{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:18px;height:18px;border-radius:50%;background:#F43F5E;text-decoration:none}.cwa a svg{width:11px;height:11px;display:block}</style>
+</head><body class="home">
+<div class="intro" id="intro" role="dialog" aria-label="البداية">
+  <span class="intro-bg" aria-hidden="true"></span>
+  <img class="intro-brain" id="introBrain" src="assets/brain.png?v=69" alt="" aria-hidden="true">
+  <button class="intro-skip" id="introSkip" type="button">تخطي</button>
+</div>
+<script>
+(function(){
+  var intro=document.getElementById('intro'); if(!intro) return;
+  var KEY='esam_intro_seen', seen=false;
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
+  try{ seen = sessionStorage.getItem(KEY)==='1'; }catch(e){}
+  function finish(){
+    try{ sessionStorage.setItem(KEY,'1'); }catch(e){}
+    document.documentElement.className+=' no-intro';
+    document.documentElement.className=document.documentElement.className.replace(/\s*intro-on/g,'');
+    if(document.body) document.body.className=document.body.className.replace(/\s*intro-on/g,'');
+    if(intro.parentNode) intro.parentNode.removeChild(intro);
+  }
+  if(seen){ finish(); return; }
+  document.documentElement.className+=' intro-on';
+  if(document.body) document.body.className+=' intro-on';
+  intro.addEventListener('animationend',function(ev){ if(ev.target===intro) finish(); });
+  function place(){
+    var ph=document.querySelector('.hero .ph'), el=document.getElementById('introBrain');
+    if(!ph||!el||!ph.naturalWidth) return;
+    var r=ph.getBoundingClientRect(), nw=ph.naturalWidth, nh=ph.naturalHeight;
+    var k=Math.max(r.width/nw, r.height/nh), dw=nw*k, dh=nh*k;
+    var ox=(r.width-dw)*0.5, oy=(r.height-dh)*0.5;
+    var bx=ox+dw*0.619, by=oy+dh*0.772, bw=dw*0.40;
+    el.style.setProperty('--tx',(r.left+bx-window.innerWidth/2)+'px');
+    el.style.setProperty('--ty',(r.top+by-window.innerHeight/2)+'px');
+    el.style.setProperty('--is',String(bw/200));
+  }
+  place();
+  addEventListener('load',place); addEventListener('resize',place);
+  if(document.fonts&&document.fonts.ready&&document.fonts.ready.then){document.fonts.ready.then(place);}
+  var skip=document.getElementById('introSkip');
+  if(skip) skip.addEventListener('click',function(ev){ if(ev&&ev.stopPropagation) ev.stopPropagation(); intro.className='intro skip'; setTimeout(finish,340); });
+  setTimeout(finish,3200);
+})();
+</script>
+
+<div class="pwrap app">
+<div class="pwrap">
+<header class="htb"><div class="wm"><svg class="hex" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#D9A03C" stroke-width="1.9" stroke-linejoin="round"><polygon points="43.00,32.00 37.50,41.53 26.50,41.53 21.00,32.00 26.50,22.47 37.50,22.47"/><polygon points="59.50,41.53 54.00,51.05 43.00,51.05 37.50,41.53 43.00,32.00 54.00,32.00"/><polygon points="43.00,51.05 37.50,60.58 26.50,60.58 21.00,51.05 26.50,41.53 37.50,41.53"/><polygon points="26.50,41.53 21.00,51.05 10.00,51.05 4.50,41.53 10.00,32.00 21.00,32.00"/><polygon points="26.50,22.47 21.00,32.00 10.00,32.00 4.50,22.47 10.00,12.95 21.00,12.95"/><polygon points="43.00,12.95 37.50,22.47 26.50,22.47 21.00,12.95 26.50,3.42 37.50,3.42"/><polygon points="59.50,22.47 54.00,32.00 43.00,32.00 37.50,22.47 43.00,12.95 54.00,12.95"/></g><g fill="#E8AE4A"><path d="M32 21.6 45 27 32 32.4 19 27Z"/><path d="M25.6 29.2v4.9c0 2.3 12.8 2.3 12.8 0v-4.9l-6.4 2.8z"/></g><path d="M45 27v6.4" stroke="#E8AE4A" stroke-width="1.6" fill="none"/><circle cx="45" cy="34.6" r="1.6" fill="#E8AE4A"/></svg><span class="wmT"><span class="wtx">منصة الشهد</span><span class="wsub">Al-Shahd Educational Platform</span></span></div><div class="end"><button class="sp hbtn" type="button" data-panel="sugg" aria-label="اقتراحات"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5l1.9 4.9 4.9 1.9-4.9 1.9L12 17.1l-1.9-4.9L5.2 10.3l4.9-1.9z"/><path d="M18.5 16.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></button><button class="sp hbtn" type="button" data-panel="search" aria-label="بحث"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.4"/><path d="M20 20l-4.4-4.4"/></svg></button><a class="pf" href="signup.html?v=69" aria-label="سجّل بياناتك"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.7"/><path d="M4.8 20c.7-3.7 3.7-5.7 7.2-5.7s6.5 2 7.2 5.7"/></svg></a></div></header>
+
+<section class="hero"><div class="in"><div class="nm"><svg class="spk" viewBox="0 0 24 24"><path d="M12 3.5l1.9 4.9 4.9 1.9-4.9 1.9L12 17.1l-1.9-4.9L5.2 10.3l4.9-1.9z"/></svg><span>أستاذ عصام جاد</span></div><h1><span class="g">رحلتك تبدأ مع عصام جاد</span><span class="w">خد <em>أول خطوة..</em> وأنت واثق</span></h1><p class="ps">تجربة تعليمية متكاملة.. كل تفصيلة فيها معمولة عشانك</p><div class="cta"><a class="btn" href="signup.html?v=69"><span class="btx"><span class="bt">سجل وخد أول خطوة</span><span class="bs">ابدأ الآن مجاناً</span></span><svg class="chev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a></div></div><div class="phw"><img class="ph" src="hero-library.jpg?v=69" alt=""></div></section>
+
+<div class="below">
+
+  <section class="sec" id="level">
+    <div class="rv" style="--i:0"><div class="sway">
+      <a class="level" id="levelCard" href="lesson.html?v=69">
+        <span class="pl"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span>
+          <b id="levelGrade">مستواك: مبتدئ</b>
+          <span id="levelNext">أول درس مستنيك، ابدأ من هنا</span>
+        </span>
+        <span class="arw">‹</span>
+      </a>
+    </div></div>
+  </section>
+
+  <section class="sec" id="stage">
+    <div class="rv" style="--i:0">
+      <h2 class="h2">اختر <em>صفك</em></h2>
+      <svg class="sq" width="150" height="14" viewBox="0 0 150 14"><path d="M4 9c18-7 34 5 52-1s34 6 52-1 26 3 38-1"/></svg>
+    </div>
+    <div class="rv" style="--i:1">
+      <div class="stages">
+        <span class="stage">الابتدائي</span>
+        <span class="stage on">الإعدادي</span>
+        <span class="stage">الثانوي</span>
+      </div>
+      <div class="grades">
+        <span class="grade">الأول</span>
+        <span class="grade on">الثاني</span>
+        <span class="grade">الثالث</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="subjects">
+    <div class="rv" style="--i:0">
+      <h2 class="h2"><em>المواد</em></h2>
+      <svg class="sq" width="110" height="14" viewBox="0 0 110 14"><path d="M4 9c14-7 26 5 40-1s26 6 40-1 18 3 22-1"/></svg>
+    </div>
+    <div class="rv" style="--i:1"><div class="sway">
+      <div class="subs">
+        <a class="scard" href="courses.html?subject=الرياضيات&v=42" style="background:#FFEFF2"><div class="bd" style="background:#F43F5E">∑</div><b>الرياضيات</b></a>
+        <a class="scard" href="courses.html?subject=القدرات&v=42" style="background:#FFF4E2"><div class="bd" style="background:#EF9636">◆</div><b>القدرات</b></a>
+        <a class="scard" href="courses.html?subject=موهبة&v=42" style="background:#EDF3E2"><div class="bd" style="background:#4C6C2A">★</div><b>موهبة</b></a>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="sec" id="courses">
+    <div class="rv" style="--i:0">
+      <h2 class="h2">الكورسات <em>المقترحة</em></h2>
+      <p class="sub">اختار الكورس اللي يناسب صفك</p>
+      <svg class="sq" width="180" height="14" viewBox="0 0 180 14"><path d="M4 9c22-7 40 5 62-1s40 6 62-1 30 3 48-1"/></svg>
+    </div>
+
+    <div class="pcards">
+      <div class="rv" style="--i:1"><div class="sway">
+        <a class="pcard" href="lesson.html?v=69">
+          <span class="bdg" style="background:#F43F5E">01</span>
+          <span class="tx"><b>كورس النسب والتناسب</b><span>كورس · القدرات</span></span>
+          <span class="ch">‹</span>
+        </a>
+      </div></div>
+
+      <div class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+
+      <div class="rv" style="--i:2"><div class="sway">
+        <a class="pcard" href="lesson.html?v=69">
+          <span class="bdg" style="background:#EF9636">02</span>
+          <span class="tx"><b>كورس الكسور المتكافئة</b><span>كورس · الرياضيات</span></span>
+          <span class="ch">‹</span>
+        </a>
+      </div></div>
+
+      <div class="chev"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></div>
+
+      <div class="rv" style="--i:3"><div class="sway">
+        <a class="pcard" href="lesson.html?v=69">
+          <span class="bdg" style="background:#4C6C2A">03</span>
+          <span class="tx"><b>كورس الموهبة والذكاء</b><span>كورس · موهبة</span></span>
+          <span class="ch">‹</span>
+        </a>
+      </div></div>
+    </div>
+
+    <div class="rv" style="--i:4"><a class="more" href="courses.html?v=69">شوف كل الكورسات</a></div>
+  </section>
+
+  <section class="sec" id="grades">
+    <div class="rv" style="--i:0">
+      <h2 class="h2">صفوفك <em>عندنا</em></h2>
+      <p class="sub">كل الصفوف</p>
+      <svg class="sq" width="140" height="14" viewBox="0 0 140 14"><path d="M4 9c16-7 30 5 46-1s30 6 46-1 24 3 40-1"/></svg>
+    </div>
+    <div class="gcards">
+      <div class="rv" style="--i:1"><div class="sway">
+        <a class="gcard" href="courses.html?stage=الابتدائي&v=42">
+          <div class="pic" style="background-size:228% auto;background-position:50% 92%;background-image:url(hero-hand4.jpg?v=69)"></div>
+          <span class="rib" style="background:#EF9636">الابتدائي</span>
+          <div class="cap"><b>الأول · الثاني · الثالث</b></div>
+        </a>
+      </div></div>
+      <div class="rv" style="--i:2"><div class="sway">
+        <a class="gcard" href="courses.html?stage=الإعدادي&v=42">
+          <div class="blk blk-olive">
+            <span class="ic"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14z"/></svg></span>
+            <svg class="bsq" width="92" height="12" viewBox="0 0 92 12"><path d="M3 8c11-6 21 4 32-1s21 5 32-1 14 2 22-1"/></svg>
+          </div>
+          <span class="rib">الإعدادي</span>
+          <div class="cap"><b>الأول · الثاني · الثالث</b></div>
+        </a>
+      </div></div>
+      <div class="rv" style="--i:3"><div class="sway">
+        <a class="gcard" href="courses.html?stage=الثانوي&v=42">
+          <div class="blk">
+            <span class="ic"><svg viewBox="0 0 24 24"><path d="M2.6 8.7L12 4.3l9.4 4.4L12 13z"/><path d="M6.6 10.7v4.5c0 1.6 2.4 2.9 5.4 2.9s5.4-1.3 5.4-2.9v-4.5"/><path d="M21 9.3v4.3"/></svg></span>
+            <svg class="bsq" width="92" height="12" viewBox="0 0 92 12"><path d="M3 8c11-6 21 4 32-1s21 5 32-1 14 2 22-1"/></svg>
+          </div>
+          <span class="rib" style="background:#4C6C2A">الثانوي</span>
+          <div class="cap"><b>الأول · الثاني · الثالث</b></div>
+        </a>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="teacher">
+    <div class="rv" style="--i:0">
+      <h2 class="h2">مين <em>بيشرح</em></h2>
+      <svg class="sq" width="120" height="14" viewBox="0 0 120 14"><path d="M4 9c14-7 26 5 38-1s26 6 38-1 18 3 36-1"/></svg>
+    </div>
+    <div class="rv" style="--i:1"><div class="sway">
+      <div class="tch">
+        <span class="ph"><img src="assets/desk-full.jpg?v=69" alt=""></span>
+        <span class="tx">
+          <b>أستاذ عصام جاد</b>
+          <p>معلم محترف أول رياضيات معتمد من البورد البريطاني واتحاد المعلمين العرب مدرب معتمد في الأكاديمية</p>
+          <a class="lk" href="about.html?v=69">اعرف أكتر ‹</a>
+        </span>
+      </div>
+    </div></div>
+  </section>
+
+  <footer class="ft">
+    <p class="clabel">للتواصل مع الأستاذ عصام جاد:</p><div class="row">
+      <a class="ci" href="https://wa.me/966567146937" aria-label="واتساب" style="align-self:stretch;justify-content:center;width:50px">
+        <svg viewBox="0 0 24 24" aria-hidden="true" style="width:18px;height:18px;fill:#25D366;stroke:none"><path style="fill:#25D366;stroke:none" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.05-.52-.099-.148-.669-1.611-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        
+      </a>
+      <a class="ci" href="https://www.facebook.com/share/1ZXzfbTaTt/?mibextid=wwXIfr" aria-label="فيسبوك" style="align-self:stretch;justify-content:center;width:50px">
+        <svg viewBox="0 0 320 512" aria-hidden="true" style="width:11px;height:18px;fill:#1877F2;stroke:none"><path style="fill:#1877F2;stroke:none" d="M279.14 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.43 0 225.36 0c-73.22 0-121.08 44.38-121.08 124.72v70.62H22.89V288h81.39v224h100.17V288z"/></svg>
+        
+      </a>
+    </div>
+    <div class="credit">تصميم وتطوير: المهندسة شهد عصام جاد<svg class="hr" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.4-4.6-9.2-9A5.2 5.2 0 0 1 12 6.4 5.2 5.2 0 0 1 21.2 12C19.4 16.4 12 21 12 21Z" fill="currentColor"/></svg></div>
+<div class="cwa">للتواصل مع المهندسة <a class="wab" href="https://wa.me/201144647205" aria-label="واتساب المهندسة شهد"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.05-.52-.099-.148-.669-1.611-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a></div><div class="cp">منصة الشهد التعليمية · كل الحقوق محفوظة</div>
+  </footer>
+
+</div><!--/.pwrap -->
+<nav class="tabs">
+  <div class="inner">
+    <span class="tpill" id="tpill"></span>
+    <a href="index.html?v=69" class="on"><svg viewBox="0 0 24 24"><path d="M4 10.5L12 4l8 6.5V20H4z"/></svg><span>الرئيسية</span></a>
+    <a href="courses.html?v=69"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="6" height="15" rx="1"/><rect x="14" y="5" width="6" height="15" rx="1"/></svg><span>المكتبة</span></a>
+    <a href="exam.html?v=69"><svg viewBox="0 0 24 24"><rect x="4.5" y="4" width="15" height="16" rx="2"/><path d="M8.5 9.5h7M8.5 14h4"/></svg><span>الاختبارات</span></a>
+    <a href="result.html?v=69"><svg viewBox="0 0 24 24"><path d="M5 18V9M12 18V5M19 18v-6"/></svg><span>تقدّمي</span></a>
+  </div>
+</nav>
+<script>
+(function(){
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var rv = [].slice.call(document.querySelectorAll('.rv'));
+  var secs = [].slice.call(document.querySelectorAll('.sec'));
+  if (rm || !('IntersectionObserver' in window)) {
+    rv.forEach(function(e){ e.classList.add('in'); });
+    secs.forEach(function(e){ e.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+    rv.forEach(function(e){ io.observe(e); });
+    secs.forEach(function(e){ io.observe(e); });
+  }
+
+  /* safety net: the content must never stay invisible if the observer never fires */
+  setTimeout(function(){
+    rv.forEach(function(e){ e.classList.add('in'); });
+    secs.forEach(function(e){ e.classList.add('in'); });
+  }, 1200);
+
+  /* the tab pill follows the real current screen */
+  var pill = document.getElementById('tpill');
+  var activeTab = function(){ return document.querySelector('.tabs a.on'); };
+  function movePill(el){
+    if (!el || !pill) return;
+    var r = el.getBoundingClientRect(), host = el.parentElement.getBoundingClientRect();
+    var w = Math.round(r.width * 0.72);
+    pill.style.width = w + 'px';
+    pill.style.transform = 'translateX(' + Math.round(r.left - host.left + (r.width - w) / 2) + 'px)';
+  }
+  function placePill(){ movePill(activeTab()); }
+  addEventListener('load', placePill);
+  addEventListener('resize', placePill);
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(placePill);
+  placePill();
+
+  /* stage and grade chips: one active in each row, and the course links follow */
+  var stageBox = document.querySelector('.stages'), gradeBox = document.querySelector('.grades');
+  function picked(box, cls){ var e = box && box.querySelector('.' + cls + '.on'); return e ? e.textContent.trim() : ''; }
+  function coursesHref(subject){
+    var q = [];
+    if (picked(stageBox, 'stage')) q.push('stage=' + encodeURIComponent(picked(stageBox, 'stage')));
+    if (picked(gradeBox, 'grade')) q.push('year=' + encodeURIComponent(picked(gradeBox, 'grade')));
+    if (subject) q.push('subject=' + encodeURIComponent(subject));
+    return 'courses.html' + (q.length ? '?' + q.join('&') : '');
+  }
+  function refreshLinks(){
+    [].slice.call(document.querySelectorAll('.scard')).forEach(function(a){
+      var b = a.querySelector('b');
+      a.setAttribute('href', coursesHref(b ? b.textContent.trim() : ''));
+    });
+    var more = document.querySelector('.more');
+    if (more) more.setAttribute('href', coursesHref(''));
+  }
+  function wire(box, cls){
+    if (!box) return;
+    box.addEventListener('click', function(e){
+      var el = e.target.closest ? e.target.closest('.' + cls) : null;
+      if (!el || !box.contains(el)) return;
+      e.preventDefault();
+      [].slice.call(box.querySelectorAll('.' + cls)).forEach(function(x){ x.classList.toggle('on', x === el); });
+      refreshLinks();
+    });
+  }
+  /* the grade the student picks here is remembered on this device and the level
+     card above follows it. the courses below are not filtered by grade yet. */
+  var GRADES = {
+    'الابتدائي': ['الثالث', 'الرابع', 'الخامس', 'السادس'],
+    'الإعدادي': ['الأول', 'التاني', 'الثالث'],
+    'الثانوي': ['الأول', 'الثاني', 'الثالث']
+  };
+  function gradeLabel(year, stage){
+    if (!year || !stage) return '';
+    return year + ' ' + stage;
+  }
+  function levelCard(){
+    var g = document.getElementById('levelGrade'), nx = document.getElementById('levelNext'),
+        card = document.getElementById('levelCard');
+    if (!g || !nx || !card) return;
+    var stage = picked(stageBox, 'stage'), year = picked(gradeBox, 'grade');
+    var label = gradeLabel(year, stage);
+    if (!label) return;
+    var st = null;
+    try { st = JSON.parse(localStorage.getItem('esam_student') || 'null'); } catch (e) {}
+    g.textContent = (st && st.name) ? ('مستواك: ' + label) : ('الصف اللي اخترته: ' + label);
+    if (st && st.name) {
+      st.grade = label;
+      try { localStorage.setItem('esam_student', JSON.stringify(st)); } catch (e) {}
+      nx.textContent = 'أول درس مستنيك: كورس النسب والتناسب';
+      card.setAttribute('href', 'lesson.html' + (window.__SV ? '?v=' + window.__SV : ''));
+    } else {
+      nx.textContent = 'سجّل الأول وخد أول درس';
+      card.setAttribute('href', 'signup.html' + (window.__SV ? '?v=' + window.__SV : ''));
+    }
+    try { localStorage.setItem('esam_pick', JSON.stringify({ grade: label, at: Date.now() })); } catch (e) {}
+  }
+  function renderGrades(stage){
+    if (!gradeBox) return;
+    var list = GRADES[stage] || [];
+    gradeBox.innerHTML = '';
+    list.forEach(function (name, i) {
+      var sp = document.createElement('span');
+      sp.className = 'grade' + (i === 0 ? ' on' : '');
+      sp.textContent = name;
+      gradeBox.appendChild(sp);
+    });
+  }
+  if (stageBox) {
+    stageBox.addEventListener('click', function (e) {
+      var el = e.target.closest ? e.target.closest('.stage') : null;
+      if (!el || !stageBox.contains(el)) return;
+      e.preventDefault();
+      [].slice.call(stageBox.querySelectorAll('.stage')).forEach(function (x) { x.classList.toggle('on', x === el); });
+      /* re-tapping the stage that is already on still lands on that stage's first grade */
+      renderGrades(el.textContent.trim());
+      refreshLinks();
+      levelCard();
+    });
+  }
+  if (gradeBox) {
+    gradeBox.addEventListener('click', function (e) {
+      var el = e.target.closest ? e.target.closest('.grade') : null;
+      if (!el || !gradeBox.contains(el)) return;
+      e.preventDefault();
+      [].slice.call(gradeBox.querySelectorAll('.grade')).forEach(function (x) { x.classList.toggle('on', x === el); });
+      refreshLinks();
+      levelCard();
+    });
+  }
+  wire(stageBox, 'stage'); wire(gradeBox, 'grade');
+  refreshLinks();
+  /* no card call on load: until they tap a chip the card keeps the honest state
+     that the level-card script above sets from the saved record. */
+})();
+</script>
+<script src="assets/site.js?v=69" defer></script>
+<script>
+/* the level card speaks for the student who registered on this device */
+(function () {
+  var card = document.getElementById('levelCard'),
+      g = document.getElementById('levelGrade'),
+      nx = document.getElementById('levelNext');
+  if (!card || !g || !nx) return;
+  var st = null, VQ = window.__SV ? '?v=' + window.__SV : '';
+  try { st = JSON.parse(localStorage.getItem('esam_student') || 'null'); } catch (e) {}
+  if (st && st.grade) {
+    g.textContent = 'مستواك: ' + st.grade;
+    nx.textContent = 'أول درس مستنيك: كورس النسب والتناسب';
+    card.setAttribute('href', 'lesson.html' + VQ);
+  } else {
+    var pick = null;
+    try { pick = JSON.parse(localStorage.getItem('esam_pick') || 'null'); } catch (e) {}
+    if (pick && pick.grade) {
+      /* they have not registered yet, but they did pick a grade: the card follows it */
+      g.textContent = 'الصف اللي اخترته: ' + pick.grade;
+      nx.textContent = 'سجّل الأول وخد أول درس';
+    } else {
+      g.textContent = 'لسه مسجلتش';
+      nx.textContent = 'سجّل الأول وخد أول درس';
+    }
+    card.setAttribute('href', 'signup.html' + VQ);
+  }
+})();
+</script>
+<script src="assets/avatar.js?v=69" defer></script>
+<script src="assets/catalog.js?v=69" defer></script>
+<script src="assets/panels.js?v=69" defer></script>
+</body></html>
