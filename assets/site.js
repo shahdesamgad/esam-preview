@@ -181,7 +181,12 @@
   var suPhone = document.querySelector('input[name="phone"]');
   var suPass = pass;
   var suName = document.querySelector('input[name="name"]');
-  var suCC = document.querySelector('select[name="cc"]');
+  var suCCBtn = document.getElementById('ccbtn');
+  var suCCMenu = document.getElementById('ccmenu');
+  var suCCFlag = document.getElementById('ccflag');
+  var suCCNum = document.getElementById('ccnum');
+  var suCCOpts = suCCMenu ? all('.ccopt', suCCMenu) : [];
+  var suCCValue = '20';
 
   function suNormalizePhone(v) {
     return (v || '').replace(/[\u0660-\u0669\u06F0-\u06F9]/g, function (d) {
@@ -194,13 +199,17 @@
      written before today still match; every other country is stored with its
      dialing code, so the same local digits in two countries never collide. */
   var SU_COUNTRIES = {
-    '20': { cc: '20', re: /^01\d{9}$/, stored: function (d) { return d; },
+    '20': { cc: '20', name: 'مصر', re: /^01\d{9}$/,
+            flag: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><rect width="24" height="5.4" fill="#CE1126"/><rect y="10.6" width="24" height="5.4" fill="#000"/><path d="M12 6.7l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3z" fill="#C9A227"/></svg>',
+            stored: function (d) { return d; },
             ph: '01xxxxxxxxx', hint: '11 رقم يبدأ ب 01' },
-    '966': { cc: '966', re: /^0?5\d{8}$/, stored: function (d) { return '966' + d.replace(/^0/, ''); },
+    '966': { cc: '966', name: 'السعودية', re: /^0?5\d{8}$/,
+             flag: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#006C35"/><path d="M4.2 6.6h15.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M4.4 10.4h13" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path d="M17.6 9.1v2.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path d="M3.4 9.1v2.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></svg>',
+             stored: function (d) { return '966' + d.replace(/^0/, ''); },
              ph: '05xxxxxxxx', hint: '10 أرقام تبدأ ب 05' }
   };
   function suCountry() {
-    return (suCC && suCC.value && SU_COUNTRIES[suCC.value]) || SU_COUNTRIES['20'];
+    return SU_COUNTRIES[suCCValue] || SU_COUNTRIES['20'];
   }
   /* a number typed or pasted with its dialing code is read as the local part */
   function suLocal(digits, c) {
@@ -249,6 +258,8 @@
   function suMark(box, on) {
     if (!box) return;
     if (on) { box.classList.add('err'); } else { box.classList.remove('err'); }
+    var row = box.closest ? box.closest('.phrow') : null;
+    if (row) { if (on) { row.classList.add('err'); } else { row.classList.remove('err'); } }
   }
   function suStage(digits, pw) {
     var salt = suNewSalt();
@@ -306,13 +317,55 @@
       suSetHint(suHintDefault);
       suMark(suPhoneBox, false);
     });
-    if (suCC) {
-      suCC.addEventListener('change', function () {
-        var picked = suCountry();
-        suHintDefault = picked.hint;
-        suSetHint(picked.hint);
-        suPhone.setAttribute('placeholder', picked.ph);
-        suMark(suPhoneBox, false);
+    function suOpenMenu(open) {
+      if (!suCCMenu || !suCCBtn) return;
+      if (open) { suCCMenu.removeAttribute('hidden'); } else { suCCMenu.setAttribute('hidden', ''); }
+      suCCBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    function suSetCountry(cc) {
+      suCCValue = SU_COUNTRIES[cc] ? cc : '20';
+      var picked = suCountry();
+      if (suCCFlag) suCCFlag.innerHTML = picked.flag;
+      if (suCCNum) suCCNum.textContent = '+' + picked.cc;
+      if (suCCBtn) suCCBtn.setAttribute('aria-label', 'كود الدولة: ' + picked.name + ' +' + picked.cc);
+      suCCOpts.forEach(function (o) {
+        var on = o.getAttribute('data-cc') === suCCValue;
+        if (on) { o.classList.add('on'); } else { o.classList.remove('on'); }
+        o.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      suPhone.setAttribute('placeholder', picked.ph);
+      suHintDefault = picked.hint;
+      suSetHint(picked.hint);
+      suMark(suPhoneBox, false);
+    }
+    if (suCCBtn && suCCMenu) {
+      suCCBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        suOpenMenu(suCCMenu.hasAttribute('hidden'));
+      });
+      suCCOpts.forEach(function (o) {
+        o.addEventListener('click', function (e) {
+          e.preventDefault();
+          suSetCountry(o.getAttribute('data-cc'));
+          suOpenMenu(false);
+          suCCBtn.focus();
+        });
+        o.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+            e.preventDefault();
+            suSetCountry(o.getAttribute('data-cc'));
+            suOpenMenu(false);
+            suCCBtn.focus();
+          }
+        });
+      });
+      document.addEventListener('click', function (e) {
+        if (suCCMenu.hasAttribute('hidden')) return;
+        if (suCCBtn.contains(e.target) || suCCMenu.contains(e.target)) return;
+        suOpenMenu(false);
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !suCCMenu.hasAttribute('hidden')) { suOpenMenu(false); suCCBtn.focus(); }
       });
     }
     if (suPass) {
