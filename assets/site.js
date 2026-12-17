@@ -203,7 +203,7 @@
             flag: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><rect width="24" height="5.4" fill="#CE1126"/><rect y="10.6" width="24" height="5.4" fill="#000"/><path d="M12 6.7l.8 1.7 1.9.3-1.4 1.3.3 1.9-1.6-.9-1.6.9.3-1.9-1.4-1.3 1.9-.3z" fill="#C9A227"/></svg>',
             stored: function (d) { return d; },
             ph: '01xxxxxxxxx', hint: '11 رقم يبدأ ب 01' },
-    '966': { cc: '966', name: 'السعودية', re: /^0?5\d{8}$/,
+    '966': { cc: '966', name: 'السعودية', re: /^05\d{8}$/,
              flag: '<svg viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#006C35"/><path d="M4.2 6.6h15.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M4.4 10.4h13" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path d="M17.6 9.1v2.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/><path d="M3.4 9.1v2.6" stroke="#fff" stroke-width="1.1" stroke-linecap="round"/></svg>',
              stored: function (d) { return '966' + d.replace(/^0/, ''); },
              ph: '05xxxxxxxx', hint: '10 أرقام تبدأ ب 05' }
@@ -211,14 +211,19 @@
   function suCountry() {
     return SU_COUNTRIES[suCCValue] || SU_COUNTRIES['20'];
   }
-  /* a number typed or pasted with its dialing code is read as the local part */
+  /* a number typed or pasted with its dialing code, in either form (00966…,
+     +966…, 0020…, +20…), is read back as the local number for that country.
+     the country prefix is only stripped when the digits left match its rule,
+     so a wrong-country number is still rejected by the validation below. */
   function suLocal(digits, c) {
-    var m = digits.match(new RegExp('^' + c.cc + '(\\d+)$'));
-    if (!m) return digits;
-    var rest = m[1];
-    if (c.cc === '20' && rest.length === 10) return '0' + rest;
-    if (c.cc === '966' && rest.length === 9) return '0' + rest;
-    return digits;
+    var d = digits;
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (d.indexOf(c.cc) === 0 && d.length > c.cc.length) {
+      var rest = d.slice(c.cc.length);
+      if (c.cc === '20' && rest.length === 10 && rest.charAt(0) === '1') return '0' + rest;
+      if (c.cc === '966' && rest.length === 9 && rest.charAt(0) === '5') return '0' + rest;
+    }
+    return d;
   }
   function suHex(bytes) {
     return Array.prototype.map.call(new Uint8Array(bytes), function (b) {
